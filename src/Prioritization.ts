@@ -259,9 +259,87 @@ function tanya(pertanyaan: string): string {
   return readlineSync.question(pertanyaan).trim();
 }
 
+function tanyaAngka(pesan: string, min: number, max: number): number {
+  let hasil: number = NaN;
+  while (Number.isNaN(hasil) || hasil < min || hasil > max || !Number.isInteger(hasil)) {
+    const teks: string = tanya(pesan);
+    hasil = teks === "" ? NaN : Number(teks);
+    if (Number.isNaN(hasil) || hasil < min || hasil > max || !Number.isInteger(hasil)) {
+      console.log(`  ! Input tidak valid. Masukkan angka ${min} sampai ${max}.`);
+    }
+  }
+  return hasil;
+}
+
+function tanyaDurasi(): number {
+  console.log("Satuan durasi:");
+  for (const [i, nama] of daftarSatuan.entries()) {
+    console.log(`  ${i + 1}. ${nama}`);
+  }
+  const satuan: number = tanyaAngka(`Pilih satuan (1-${daftarSatuan.length}): `, 1, daftarSatuan.length);
+  const jumlah: number = tanyaAngka(`Berapa ${daftarSatuan[satuan - 1]}? `, 1, 100000);
+  return konversiKeDetik(jumlah, satuan);
+}
+
+function tampilkanKategori(): void {
+  console.log("Kategori:");
+  for (const [i, k] of daftarKategori.entries()) {
+    console.log(`  ${i + 1}. ${k.nama} (bobot ${k.bobot})`);
+  }
+}
+
+function tanggalValid(teks: string): boolean {
+  const formatBenar: boolean = /^\d{2}-\d{2}-\d{4}$/.test(teks);
+  if (!formatBenar) {
+    return false;
+  }
+  const tanggal: Date = parseTanggal(teks);
+  const bagian: string[] = teks.split("-");
+  return (
+    tanggal.getDate() === Number(bagian[0]) &&
+    tanggal.getMonth() === Number(bagian[1]) - 1 &&
+    tanggal.getFullYear() === Number(bagian[2])
+  );
+}
+
+function tanyaTanggal(pesan: string): string {
+  let jawaban: string = "";
+  do {
+    jawaban = tanya(pesan);
+    if (!tanggalValid(jawaban)) {
+      console.log("  ! Tanggal tidak valid. Gunakan format DD-MM-YYYY, contoh 31-12-2026.");
+    }
+  } while (!tanggalValid(jawaban));
+  return jawaban;
+}
 
 function tambahTugas(): void {
-  console.log("Fitur Tambah Tugas akan diimplementasikan pada Progress 3.");
+  console.log("\n--- Tambah Tugas ---");
+  let nama: string = "";
+  while (nama === "") {
+    nama = tanya("Nama tugas   : ");
+    if (nama === "") {
+      console.log("  ! Nama tidak boleh kosong.");
+    }
+  }
+  tampilkanKategori();
+  const nomorKategori: number = tanyaAngka("Pilih kategori (nomor): ", 1, daftarKategori.length);
+  const kesulitan: number = tanyaAngka("Kesulitan (1-5): ", 1, 5);
+  const deadline: string = tanyaTanggal("Deadline (DD-MM-YYYY): ");
+  console.log("Perkiraan lama pengerjaan:");
+  const estimasi: number = tanyaDurasi();
+  const tugasBaru: Tugas = {
+    id: idTugas,
+    nama,
+    kategori: daftarKategori[nomorKategori - 1].nama,
+    kesulitan,
+    deadline,
+    estimasi,
+    status: daftarStatus[0],
+  };
+  idTugas += 1;
+  daftarTugas.push(tugasBaru);
+  console.log(`  ✓ Tugas berhasil ditambahkan dengan id ${tugasBaru.id}.`);
 }
 
 function lihatSemua(): void {
@@ -322,11 +400,11 @@ function main(): void {
         console.log("Terima kasih, semangat mengerjakan tugasmu!");
         break;
       default:
-        // Penanganan input menu yang tidak valid
+  
         console.log("  ! Pilihan menu tidak valid, coba lagi.");
         break;
     }
   }
 }
 
-main();0
+main();
