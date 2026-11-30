@@ -148,8 +148,7 @@ function hitungNilaiSkor(tugas: Tugas): nilaiSkor {
     waktu += 10;
   }
 
-
-const kesulitan: number = tugas.kesulitan * 6;
+  const kesulitan: number = tugas.kesulitan * 6;
   const kategori: number = cariBobotKategori(tugas.kategori);
   let bonus: number = 0;
   const durasiJam: number = tugas.estimasi/ 3600;
@@ -239,7 +238,6 @@ function buatSaran(tugas: Tugas): string {
   let saran: string = "Kerjakan sesuai jadwal.";
   const sisaHari: number = hitungSisaHari(tugas.deadline);
 
-
   if (tugas.status !== "selesai") {
     if (sisaHari <= 3) {
       if (tugas.kesulitan >= 4) {
@@ -258,10 +256,6 @@ function buatSaran(tugas: Tugas): string {
 function tanya(pertanyaan: string): string {
   return readlineSync.question(pertanyaan).trim();
 }
-
-
-function tambahTugas(): void {
-  console.log("Fitur Tambah Tugas akan diimplementasikan pada Progress 3.");
 
 function tanyaAngka(pesan: string, min: number, max: number): number {
   let hasil: number = NaN;
@@ -344,7 +338,6 @@ function tambahTugas(): void {
   idTugas += 1;
   daftarTugas.push(tugasBaru);
   console.log(`  ✓ Tugas berhasil ditambahkan dengan id ${tugasBaru.id}.`);
-
 }
 
 function lihatSemua(): void {
@@ -405,8 +398,6 @@ function main(): void {
         console.log("Terima kasih, semangat mengerjakan tugasmu!");
         break;
       default:
- 
-  
 
         console.log("  ! Pilihan menu tidak valid, coba lagi.");
         break;
@@ -415,4 +406,3 @@ function main(): void {
 }
 
 main();
-}
