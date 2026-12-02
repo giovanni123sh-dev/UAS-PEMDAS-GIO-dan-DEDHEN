@@ -313,6 +313,82 @@ function tanyaTanggal(pesan: string): string {
   return jawaban;
 }
 
+function tanyaStatus(pesan: string, boleKosong: boolean): string {
+  let jawaban: string = "";
+  let valid: boolean = false;
+  while (!valid) {
+    jawaban = tanya(pesan).toLowerCase();
+    valid = (boleKosong && jawaban === "") || daftarStatus.includes(jawaban);
+    if (!valid) {
+      console.log(`  ! Status harus salah satu dari: ${daftarStatus.join(", ")}`);
+    }
+  }
+  return jawaban;
+}
+
+function tanyaYaTidak(pesan: string): boolean {
+  let jawaban: string = "";
+  while (jawaban !== "y" && jawaban !== "n") {
+    jawaban = tanya(pesan).toLowerCase();
+    if (jawaban !== "y" && jawaban !== "n") {
+      console.log("  ! Jawab dengan Y atau N.");
+    }
+  }
+  return jawaban === "y";
+}
+
+function tampilkanTabel(data: Tugas[]): void {
+  if (data.length === 0) {
+    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
+    return;
+  }
+  console.log("\nID  | Nama                 | Kategori   | Kesulitan    | Deadline   | Durasi      | Status   | Skor");
+  console.log("-".repeat(108));
+  for (let i = 0; i < data.length; i++) {
+    const t: Tugas = data[i];
+    const tanda: string = (i + 1) % 2 === 0 ? "*" : " ";
+    console.log(
+      `${String(t.id).padEnd(3)} | ${t.nama.padEnd(20).slice(0, 20)} | ${t.kategori.padEnd(10).slice(0, 10)} | ` +
+        `${labelKesulitan(t.kesulitan).padEnd(12)} | ${t.deadline} | ${formatDurasi(t.estimasi).padEnd(11)} | ` +
+        `${t.status.padEnd(8)} | ${hitungSkorPrioritas(t)} ${tanda}`
+    );
+  }
+}
+
+function tampilkanTabelPrioritas(terurut: Tugas[]): void {
+  console.log("\n=== TABEL PRIORITAS (urut dari skor tertinggi) ===");
+  console.log("No | Nama               | Kategori   | Sisa waktu   | Kesulitan    | Durasi      | P.Wkt | P.Sulit | P.Kat | Skor  | Level");
+  console.log("-".repeat(124));
+  terurut.forEach((t, urutan) => {
+    const poin: nilaiSkor = hitungNilaiSkor(t);
+    const skor: number = hitungSkorPrioritas(t);
+    console.log(
+      `${String(urutan + 1).padEnd(2)} | ${t.nama.padEnd(18).slice(0, 18)} | ${t.kategori.padEnd(10).slice(0, 10)} | ` +
+        `${labelSisaWaktu(hitungSisaHari(t.deadline)).padEnd(12)} | ${labelKesulitan(t.kesulitan).padEnd(12)} | ` +
+        `${formatDurasi(t.estimasi).padEnd(11)} | ${String(poin.waktu).padEnd(5)} | ${String(poin.kesulitan).padEnd(7)} | ` +
+        `${String(poin.kategori).padEnd(5)} | ${String(skor).padEnd(5)} | ${labelLevel(skor)}`
+    );
+  });
+  console.log("Keterangan: P.Wkt = poin waktu, P.Sulit = poin kesulitan, P.Kat = poin kategori. Skor total skala 0-100.");
+}
+
+function tampilkanDetail(t: Tugas): void {
+  const poin: nilaiSkor = hitungNilaiSkor(t);
+  console.log("\n--- Detail Tugas ---");
+  console.log(`ID           : ${t.id}`);
+  console.log(`Nama         : ${t.nama}`);
+  console.log(`Kategori     : ${t.kategori} (bobot ${cariBobotKategori(t.kategori)})`);
+  console.log(`Kesulitan    : ${t.kesulitan} (${labelKesulitan(t.kesulitan)})`);
+  console.log(`Deadline     : ${t.deadline} (${labelSisaWaktu(hitungSisaHari(t.deadline))})`);
+  console.log(`Durasi       : ${formatDurasi(t.estimasi)}`);
+  console.log(`Status       : ${t.status}`);
+  console.log(`Poin         : waktu ${poin.waktu}, kesulitan ${poin.kesulitan}, kategori ${poin.kategori}, bonus ${poin.bonus}`);
+  console.log(`Skor         : ${hitungSkorPrioritas(t)} (${labelLevel(hitungSkorPrioritas(t))})`);
+  console.log(`Mulai paling lambat: ${hitungTanggalMulai(t)}`);
+  console.log(`Saran        : ${buatSaran(t)}`);
+}
+
+
 function tambahTugas(): void {
   console.log("\n--- Tambah Tugas ---");
   let nama: string = "";
@@ -343,7 +419,7 @@ function tambahTugas(): void {
 }
 
 function lihatSemua(): void {
-  console.log("Fitur Lihat Semua Tugas akan diimplementasikan pada Progress 3.");
+ tampilkanTabel(daftarTugas);
 }
 
 function lihatDetail(): void {
