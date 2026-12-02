@@ -435,7 +435,58 @@ function lihatDetail(): void {
 }
 
 function ubahTugas(): void {
-  console.log("Fitur Ubah Tugasakan diimplementasikan pada Progress 3.");
+  if (daftarTugas.length === 0) {
+    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
+    return;
+  }
+  const id: number = tanyaAngka("Masukkan id tugas yang diubah: ", 1, 999999);
+  const index: number = daftarTugas.findIndex((t) => t.id === id);
+  if (index === -1) {
+    console.log("  ! Tugas dengan id tersebut tidak ditemukan.");
+    return;
+  }
+  const tugas: Tugas = daftarTugas[index];
+  tampilkanDetail(tugas);
+  console.log("\n(Kosongkan jawaban untuk mempertahankan nilai lama)");
+  const namaBaru: string = tanya(`Nama [${tugas.nama}]: `);
+  if (namaBaru !== "") {
+    tugas.nama = namaBaru;
+  }
+  tampilkanKategori();
+  const kategoriBaru: string = tanya(`Nomor kategori [${tugas.kategori}]: `);
+  if (kategoriBaru !== "") {
+    const nomor: number = Number(kategoriBaru);
+    if (Number.isInteger(nomor) && nomor >= 1 && nomor <= daftarKategori.length) {
+      tugas.kategori = daftarKategori[nomor - 1].nama;
+    } else {
+      console.log("  ! Nomor kategori tidak valid, nilai lama dipertahankan.");
+    }
+  }
+  const kesulitanBaru: string = tanya(`Kesulitan 1-5 [${tugas.kesulitan}]: `);
+  if (kesulitanBaru !== "") {
+    const angka: number = Number(kesulitanBaru);
+    if (Number.isInteger(angka) && angka >= 1 && angka <= 5) {
+      tugas.kesulitan = angka;
+    } else {
+      console.log("  ! Kesulitan tidak valid, nilai lama dipertahankan.");
+    }
+  }
+  const deadlineBaru: string = tanya(`Deadline DD-MM-YYYY [${tugas.deadline}]: `);
+  if (deadlineBaru !== "") {
+    if (tanggalValid(deadlineBaru)) {
+      tugas.deadline = deadlineBaru;
+    } else {
+      console.log("  ! Deadline tidak valid (pakai DD-MM-YYYY), nilai lama dipertahankan.");
+    }
+  }
+  if (tanyaYaTidak(`Ubah estimasi (sekarang ${formatDurasi(tugas.estimasi)})? (Y/N): `)) {
+    tugas.estimasi = tanyaDurasi();
+  }
+  const statusBaru: string = tanyaStatus(`Status (${daftarStatus.join("/")}) [${tugas.status}]: `, true);
+  if (statusBaru !== "") {
+    tugas.status = statusBaru;
+  }
+  console.log("  ✓ Tugas berhasil diubah.");
 }
 
 function hapusTugas(): void {
