@@ -545,3 +545,4 @@ function main(): void {
 }
 
 main();
+
