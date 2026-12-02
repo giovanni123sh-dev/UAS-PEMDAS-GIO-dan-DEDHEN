@@ -510,7 +510,6 @@ function hapusTugas(): void {
     console.log("  Penghapusan dibatalkan.");
   }
 }
-
 function cariTugas(): void {
   console.log("Fitur Cari Tugas akan diimplementasikan pada Progress 4.");
 }
