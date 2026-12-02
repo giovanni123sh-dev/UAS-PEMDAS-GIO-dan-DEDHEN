@@ -543,5 +543,4 @@ function main(): void {
     }
   }
 }
-
 main();
