@@ -492,7 +492,23 @@ function ubahTugas(): void {
 }
 
 function hapusTugas(): void {
-  console.log("Fitur Hapus Tugas akan diimplementasikan pada Progress 3.");
+  if (daftarTugas.length === 0) {
+    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
+    return;
+  }
+  const id: number = tanyaAngka("Masukkan id tugas yang dihapus: ", 1, 999999);
+  const index: number = daftarTugas.findIndex((t) => t.id === id);
+  if (index === -1) {
+    console.log("  ! Tugas dengan id tersebut tidak ditemukan.");
+    return;
+  }
+  const yakin: boolean = tanyaYaTidak(`Yakin hapus "${daftarTugas[index].nama}"? (Y/N): `);
+  if (yakin) {
+    daftarTugas.splice(index, 1);
+    console.log("  ✓ Tugas berhasil dihapus.");
+  } else {
+    console.log("  Penghapusan dibatalkan.");
+  }
 }
 
 function cariTugas(): void {
