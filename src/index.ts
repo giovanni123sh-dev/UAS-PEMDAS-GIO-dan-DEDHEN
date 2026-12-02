@@ -148,8 +148,7 @@ function hitungNilaiSkor(tugas: Tugas): nilaiSkor {
     waktu += 10;
   }
 
-
-const kesulitan: number = tugas.kesulitan * 6;
+  const kesulitan: number = tugas.kesulitan * 6;
   const kategori: number = cariBobotKategori(tugas.kategori);
   let bonus: number = 0;
   const durasiJam: number = tugas.estimasi/ 3600;
@@ -238,7 +237,6 @@ const labelKesulitan = (nilai: number): string => {
 function buatSaran(tugas: Tugas): string {
   let saran: string = "Kerjakan sesuai jadwal.";
   const sisaHari: number = hitungSisaHari(tugas.deadline);
-
 
   if (tugas.status !== "selesai") {
     if (sisaHari <= 3) {
@@ -437,58 +435,7 @@ function lihatDetail(): void {
 }
 
 function ubahTugas(): void {
-  if (daftarTugas.length === 0) {
-    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
-    return;
-  }
-  const id: number = tanyaAngka("Masukkan id tugas yang diubah: ", 1, 999999);
-  const index: number = daftarTugas.findIndex((t) => t.id === id);
-  if (index === -1) {
-    console.log("  ! Tugas dengan id tersebut tidak ditemukan.");
-    return;
-  }
-  const tugas: Tugas = daftarTugas[index];
-  tampilkanDetail(tugas);
-  console.log("\n(Kosongkan jawaban untuk mempertahankan nilai lama)");
-  const namaBaru: string = tanya(`Nama [${tugas.nama}]: `);
-  if (namaBaru !== "") {
-    tugas.nama = namaBaru;
-  }
-  tampilkanKategori();
-  const kategoriBaru: string = tanya(`Nomor kategori [${tugas.kategori}]: `);
-  if (kategoriBaru !== "") {
-    const nomor: number = Number(kategoriBaru);
-    if (Number.isInteger(nomor) && nomor >= 1 && nomor <= daftarKategori.length) {
-      tugas.kategori = daftarKategori[nomor - 1].nama;
-    } else {
-      console.log("  ! Nomor kategori tidak valid, nilai lama dipertahankan.");
-    }
-  }
-  const kesulitanBaru: string = tanya(`Kesulitan 1-5 [${tugas.kesulitan}]: `);
-  if (kesulitanBaru !== "") {
-    const angka: number = Number(kesulitanBaru);
-    if (Number.isInteger(angka) && angka >= 1 && angka <= 5) {
-      tugas.kesulitan = angka;
-    } else {
-      console.log("  ! Kesulitan tidak valid, nilai lama dipertahankan.");
-    }
-  }
-  const deadlineBaru: string = tanya(`Deadline DD-MM-YYYY [${tugas.deadline}]: `);
-  if (deadlineBaru !== "") {
-    if (tanggalValid(deadlineBaru)) {
-      tugas.deadline = deadlineBaru;
-    } else {
-      console.log("  ! Deadline tidak valid (pakai DD-MM-YYYY), nilai lama dipertahankan.");
-    }
-  }
-  if (tanyaYaTidak(`Ubah durasi (sekarang ${formatDurasi(tugas.estimasi)})? (Y/N): `)) {
-    tugas.estimasi = tanyaDurasi();
-  }
-  const statusBaru: string = tanyaStatus(`Status (${daftarStatus.join("/")}) [${tugas.status}]: `, true);
-  if (statusBaru !== "") {
-    tugas.status = statusBaru;
-  }
-  console.log("  ✓ Tugas berhasil diubah.");
+  console.log("Fitur Ubah Tugasakan diimplementasikan pada Progress 3.");
 }
 
 function hapusTugas(): void {
@@ -537,7 +484,7 @@ function main(): void {
         console.log("Terima kasih, semangat mengerjakan tugasmu!");
         break;
       default:
-  
+
         console.log("  ! Pilihan menu tidak valid, coba lagi.");
         break;
     }
@@ -545,4 +492,7 @@ function main(): void {
 }
 
 main();
+
+
+
 
