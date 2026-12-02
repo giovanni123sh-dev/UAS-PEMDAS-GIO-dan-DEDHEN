@@ -423,7 +423,17 @@ function lihatSemua(): void {
 }
 
 function lihatDetail(): void {
-  console.log("Fitur Lihat Detail Tugas akan diimplementasikan pada Progress 3.");
+  if (daftarTugas.length === 0) {
+    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
+    return;
+  }
+  const id: number = tanyaAngka("Masukkan id tugas: ", 1, 999999);
+  const tugas: Tugas | undefined = daftarTugas.find((t) => t.id === id);
+  if (tugas === undefined) {
+    console.log("  ! Tugas dengan id tersebut tidak ditemukan.");
+  } else {
+    tampilkanDetail(tugas);
+  }
 }
 
 function ubahTugas(): void {
