@@ -317,7 +317,7 @@ function tanyaStatus(pesan: string, boleKosong: boolean): string {
   let jawaban: string = "";
   let valid: boolean = false;
   while (!valid) {
-    jawaban = tanya(pesan).toLowerCase();
+    jawaban = tanya(pesan)
     valid = (boleKosong && jawaban === "") || daftarStatus.includes(jawaban);
     if (!valid) {
       console.log(`  ! Status harus salah satu dari: ${daftarStatus.join(", ")}`);
@@ -512,7 +512,27 @@ function hapusTugas(): void {
 }
 
 function cariTugas(): void {
-  console.log("Fitur Cari Tugas akan diimplementasikan pada Progress 4.");
+  if (daftarTugas.length === 0) {
+    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
+    return;
+  }
+  console.log("\n--- Cari Tugas ---");
+  const kataKunci: string = tanya("Kata kunci (nama/kategori, kosong = semua): ").toLowerCase();
+  const filterStatus: string = tanyaStatus(`Filter status (${daftarStatus.join("/")}, kosong = semua): `, true);
+  const minKesulitan: number = tanyaAngka("Kesulitan minimal (1-5): ", 1, 5);
+  const maxKesulitan: number = tanyaAngka("Kesulitan maksimal (1-5): ", minKesulitan, 5);
+  const hasil: Tugas[] = daftarTugas.filter((t) => {
+    const cocokKata: boolean = t.nama.toLowerCase().includes(kataKunci) || t.kategori.toLowerCase().includes(kataKunci);
+    const cocokStatus: boolean = filterStatus === "" || t.status === filterStatus;
+    const cocokRentang: boolean = t.kesulitan >= minKesulitan && t.kesulitan <= maxKesulitan;
+    return cocokKata && cocokStatus && cocokRentang;
+  });
+  if (hasil.length === 0) {
+    console.log("  ! Tidak ada tugas yang cocok dengan pencarian.");
+  } else {
+    console.log(`\nDitemukan ${hasil.length} tugas:`);
+    tampilkanTabel(hasil);
+  }
 }
 
 function rekomendasiPrioritas(): void {
