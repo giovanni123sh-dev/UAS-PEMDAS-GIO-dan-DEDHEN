@@ -317,7 +317,7 @@ function tanyaStatus(pesan: string, boleKosong: boolean): string {
   let jawaban: string = "";
   let valid: boolean = false;
   while (!valid) {
-    jawaban = tanya(pesan).toLowerCase();
+    jawaban = tanya(pesan)
     valid = (boleKosong && jawaban === "") || daftarStatus.includes(jawaban);
     if (!valid) {
       console.log(`  ! Status harus salah satu dari: ${daftarStatus.join(", ")}`);
@@ -512,11 +512,60 @@ function hapusTugas(): void {
 }
 
 function cariTugas(): void {
-  console.log("Fitur Cari Tugas akan diimplementasikan pada Progress 4.");
+  if (daftarTugas.length === 0) {
+    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
+    return;
+  }
+  console.log("\n--- Cari Tugas ---");
+  const kataKunci: string = tanya("Kata kunci (nama/kategori, kosong = semua): ").toLowerCase();
+  const filterStatus: string = tanyaStatus(`Filter status (${daftarStatus.join("/")}, kosong = semua): `, true);
+  const minKesulitan: number = tanyaAngka("Kesulitan minimal (1-5): ", 1, 5);
+  const maxKesulitan: number = tanyaAngka("Kesulitan maksimal (1-5): ", minKesulitan, 5);
+  const hasil: Tugas[] = daftarTugas.filter((t) => {
+    const cocokKata: boolean = t.nama.toLowerCase().includes(kataKunci) || t.kategori.toLowerCase().includes(kataKunci);
+    const cocokStatus: boolean = filterStatus === "" || t.status === filterStatus;
+    const cocokRentang: boolean = t.kesulitan >= minKesulitan && t.kesulitan <= maxKesulitan;
+    return cocokKata && cocokStatus && cocokRentang;
+  });
+  if (hasil.length === 0) {
+    console.log("  ! Tidak ada tugas yang cocok dengan pencarian.");
+  } else {
+    console.log(`\nDitemukan ${hasil.length} tugas:`);
+    tampilkanTabel(hasil);
+  }
 }
 
 function rekomendasiPrioritas(): void {
-  console.log("Fitur Tabel Prioritas & Jadwal akan diimplementasikan pada Progress 4.");
+  const aktif: Tugas[] = daftarTugas.filter((t) => t.status !== "selesai");
+  if (aktif.length === 0) {
+    console.log("\n(Belum ada tugas aktif untuk diprioritaskan. Tambahkan lewat menu 1.)");
+    return;
+  }
+  const terurut: Tugas[] = [...aktif].sort((a, b) => hitungSkorPrioritas(b) - hitungSkorPrioritas(a));
+
+  tampilkanTabelPrioritas(terurut);
+
+  console.log("\n=== SARAN & TANGGAL MULAI ===");
+  terurut.forEach((t, urutan) => {
+    console.log(`#${urutan + 1} ${t.nama}: mulai paling lambat ${hitungTanggalMulai(t)} -> ${buatSaran(t)}`);
+  });
+
+  console.log("\nBerapa waktu luang kamu hari ini?");
+  const luangDetik: number = tanyaDurasi();
+  let sisaDetik: number = luangDetik;
+  let posisi: number = 0;
+  const batasPerTugas: number = jam_kerja_perhari * 3600;
+  console.log("\n=== JADWAL HARI INI ===");
+  while (sisaDetik > 0 && posisi < terurut.length) {
+    const t: Tugas = terurut[posisi];
+    const alokasi: number = Math.min(batasPerTugas, t.estimasi, sisaDetik);
+    console.log(`- ${formatDurasi(alokasi)} untuk "${t.nama}" (kesulitan ${labelKesulitan(t.kesulitan)})`);
+    sisaDetik -= alokasi;
+    posisi += 1;
+  }
+  if (sisaDetik > 0) {
+    console.log(`- ${formatDurasi(sisaDetik)} sisa untuk istirahat / fleksibel`);
+  }
 }
 
 function main(): void {
