@@ -40,12 +40,12 @@ let appberjalan: boolean = true;
 
 function menu (): void {
     console.log("=== Aplikasi Prioritas Tugas ===");
-    console.log("1. Tambah Tugas"); // ini create
-    console.log("2. Lihat Daftar Tugas"); //ini read
+    console.log("1. Tambah Tugas"); 
+    console.log("2. Lihat Daftar Tugas"); 
     console.log("3. Lihat Daftar Tugas Berdasarkan Id");
-    console.log("4. Ubah Tugas"); // ini Update
-    console.log("5. Hapus Tugas"); // ini delete
-    console.log("6. Cari Tugas") // in search
+    console.log("4. Ubah Tugas"); 
+    console.log("5. Hapus Tugas"); 
+    console.log("6. Cari Tugas") 
     console.log("7. Tabel Prioritas dan Jadwal Hari ini")
     console.log("0. Keluar");
     console.log("================================");
@@ -534,7 +534,36 @@ function cariTugas(): void {
 }
 
 function rekomendasiPrioritas(): void {
-  console.log("Fitur Tabel Prioritas & Jadwal akan diimplementasikan pada Progress 4.");
+  const aktif: Tugas[] = daftarTugas.filter((t) => t.status !== "selesai");
+  if (aktif.length === 0) {
+    console.log("\n(Belum ada tugas aktif untuk diprioritaskan. Tambahkan lewat menu 1.)");
+    return;
+  }
+  const terurut: Tugas[] = [...aktif].sort((a, b) => hitungSkorPrioritas(b) - hitungSkorPrioritas(a));
+
+  tampilkanTabelPrioritas(terurut);
+
+  console.log("\n=== SARAN & TANGGAL MULAI ===");
+  terurut.forEach((t, urutan) => {
+    console.log(`#${urutan + 1} ${t.nama}: mulai paling lambat ${hitungTanggalMulai(t)} -> ${buatSaran(t)}`);
+  });
+
+  console.log("\nBerapa waktu luang kamu hari ini?");
+  const luangDetik: number = tanyaDurasi();
+  let sisaDetik: number = luangDetik;
+  let posisi: number = 0;
+  const batasPerTugas: number = jam_kerja_perhari * 3600;
+  console.log("\n=== JADWAL HARI INI ===");
+  while (sisaDetik > 0 && posisi < terurut.length) {
+    const t: Tugas = terurut[posisi];
+    const alokasi: number = Math.min(batasPerTugas, t.estimasi, sisaDetik);
+    console.log(`- ${formatDurasi(alokasi)} untuk "${t.nama}" (kesulitan ${labelKesulitan(t.kesulitan)})`);
+    sisaDetik -= alokasi;
+    posisi += 1;
+  }
+  if (sisaDetik > 0) {
+    console.log(`- ${formatDurasi(sisaDetik)} sisa untuk istirahat / fleksibel`);
+  }
 }
 
 function main(): void {
