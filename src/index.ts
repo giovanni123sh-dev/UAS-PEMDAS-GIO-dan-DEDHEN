@@ -148,8 +148,7 @@ function hitungNilaiSkor(tugas: Tugas): nilaiSkor {
     waktu += 10;
   }
 
-
-const kesulitan: number = tugas.kesulitan * 6;
+  const kesulitan: number = tugas.kesulitan * 6;
   const kategori: number = cariBobotKategori(tugas.kategori);
   let bonus: number = 0;
   const durasiJam: number = tugas.estimasi/ 3600;
@@ -238,7 +237,6 @@ const labelKesulitan = (nilai: number): string => {
 function buatSaran(tugas: Tugas): string {
   let saran: string = "Kerjakan sesuai jadwal.";
   const sisaHari: number = hitungSisaHari(tugas.deadline);
-
 
   if (tugas.status !== "selesai") {
     if (sisaHari <= 3) {
@@ -481,7 +479,7 @@ function ubahTugas(): void {
       console.log("  ! Deadline tidak valid (pakai DD-MM-YYYY), nilai lama dipertahankan.");
     }
   }
-  if (tanyaYaTidak(`Ubah durasi (sekarang ${formatDurasi(tugas.estimasi)})? (Y/N): `)) {
+  if (tanyaYaTidak(`Ubah estimasi (sekarang ${formatDurasi(tugas.estimasi)})? (Y/N): `)) {
     tugas.estimasi = tanyaDurasi();
   }
   const statusBaru: string = tanyaStatus(`Status (${daftarStatus.join("/")}) [${tugas.status}]: `, true);
@@ -573,10 +571,16 @@ function main(): void {
         console.log("Terima kasih, semangat mengerjakan tugasmu!");
         break;
       default:
-  
+
         console.log("  ! Pilihan menu tidak valid, coba lagi.");
         break;
     }
   }
 }
 main();
+
+main();
+
+
+
+
