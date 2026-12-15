@@ -82,8 +82,8 @@ function konversiKeDetik(nilai: number, satuan: number): number {
 function formatDurasi(detik: number): string {
     let angka: number = detik;
     let satuan: string = "detik";
-    if (detik >= 60 * 60 * 24 * 7 * 30) {
-        angka = detik / (60 * 60 * 24 * 7 * 30);
+    if (detik >= 60 * 60 * 24 *30) {
+        angka = detik / (60 * 60 * 24 *30);
         satuan = "bulan";
     } else if (detik >= 60 * 60 * 24 * 7 ) {
         angka = detik / (60 * 60 * 24 * 7);
@@ -608,7 +608,6 @@ function main(): void {
 }
 main();
 
-main();
 
 
 
