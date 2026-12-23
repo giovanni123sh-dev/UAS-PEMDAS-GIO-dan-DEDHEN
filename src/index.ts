@@ -1,5 +1,8 @@
 import * as readlineSync from "readline-sync"
 
+// TAMBAHAN: tipe khusus status supaya salah ketik (mis. "selesai") ditandai TypeScript
+type Status = "Belum" | "Proses" | "Selesai";
+
 interface Tugas {
     id: number;
     nama: string;
@@ -7,7 +10,7 @@ interface Tugas {
     kesulitan: number;
     deadline: string
     estimasi: number
-    status: string;
+    status: Status; // REVISI: sebelumnya string
 }
 
 interface nilaiSkor {
@@ -47,6 +50,7 @@ function menu (): void {
     console.log("5. Hapus Tugas"); 
     console.log("6. Cari Tugas") 
     console.log("7. Tabel Prioritas dan Jadwal Hari ini")
+    console.log("8. Tandai Tugas Selesai"); // TAMBAHAN: menu baru
     console.log("0. Keluar");
     console.log("================================");
 }
@@ -82,8 +86,8 @@ function konversiKeDetik(nilai: number, satuan: number): number {
 function formatDurasi(detik: number): string {
     let angka: number = detik;
     let satuan: string = "detik";
-    if (detik >= 60 * 60 * 24 * 7 * 30) {
-        angka = detik / (60 * 60 * 24 * 7 * 30);
+    if (detik >= 60 * 60 * 24 *30) {
+        angka = detik / (60 * 60 * 24 *30);
         satuan = "bulan";
     } else if (detik >= 60 * 60 * 24 * 7 ) {
         angka = detik / (60 * 60 * 24 * 7);
@@ -157,7 +161,7 @@ function hitungNilaiSkor(tugas: Tugas): nilaiSkor {
     bonus += 10;
   }
 
-  if (tugas.status === "proses") {
+  if (tugas.status === "Proses") { // REVISI: sebelumnya "proses" (tidak pernah cocok)
     bonus -= 5;
   }
 
@@ -168,7 +172,7 @@ function hitungSkorPrioritas(tugas: Tugas): number {
   const poin: nilaiSkor = hitungNilaiSkor(tugas);
   let skor: number = poin.waktu + poin.kesulitan + poin.kategori + poin.bonus;
 
-  if (tugas.status === "selesai") {
+  if (tugas.status === "Selesai") { // REVISI: sebelumnya "selesai" (tidak pernah cocok)
     skor *= 0;
   }
   skor /= 1.1;
@@ -238,7 +242,7 @@ function buatSaran(tugas: Tugas): string {
   let saran: string = "Kerjakan sesuai jadwal.";
   const sisaHari: number = hitungSisaHari(tugas.deadline);
 
-  if (tugas.status !== "selesai") {
+  if (tugas.status !== "Selesai") { // REVISI: sebelumnya "selesai"
     if (sisaHari <= 3) {
       if (tugas.kesulitan >= 4) {
         saran = "SEGERA mulai! Tugas sulit dan deadline dekat.";
@@ -316,7 +320,12 @@ function tanyaStatus(pesan: string, boleKosong: boolean): string {
   let valid: boolean = false;
   while (!valid) {
     jawaban = tanya(pesan)
-    valid = (boleKosong && jawaban === "") || daftarStatus.includes(jawaban);
+    // TAMBAHAN: input status tidak membedakan huruf besar/kecil, hasilnya disamakan dengan daftarStatus
+    const cocok: string | undefined = daftarStatus.find((st) => st.toLowerCase() === jawaban.toLowerCase());
+    if (cocok !== undefined) {
+      jawaban = cocok;
+    }
+    valid = (boleKosong && jawaban === "") || cocok !== undefined; // REVISI: sebelumnya daftarStatus.includes(jawaban)
     if (!valid) {
       console.log(`  ! Status harus salah satu dari: ${daftarStatus.join(", ")}`);
     }
@@ -409,7 +418,7 @@ function tambahTugas(): void {
     kesulitan,
     deadline,
     estimasi,
-    status: daftarStatus[0],
+    status: "Belum", // REVISI: sebelumnya daftarStatus[0] (string), disesuaikan dengan tipe Status
   };
   idTugas += 1;
   daftarTugas.push(tugasBaru);
@@ -484,7 +493,7 @@ function ubahTugas(): void {
   }
   const statusBaru: string = tanyaStatus(`Status (${daftarStatus.join("/")}) [${tugas.status}]: `, true);
   if (statusBaru !== "") {
-    tugas.status = statusBaru;
+    tugas.status = statusBaru as Status; // REVISI: ditambah "as Status" karena tipe status kini Status
   }
   console.log("  ✓ Tugas berhasil diubah.");
 }
@@ -507,6 +516,22 @@ function hapusTugas(): void {
   } else {
     console.log("  Penghapusan dibatalkan.");
   }
+}
+
+// TAMBAHAN: fungsi untuk menandai tugas selesai langsung dengan id
+function tandaiSelesai(): void {
+  if (daftarTugas.length === 0) {
+    console.log("\n(Data tugas masih kosong. Tambahkan lewat menu 1.)");
+    return;
+  }
+  const id: number = tanyaAngka("Masukkan id tugas yang selesai: ", 1, 999999);
+  const tugas: Tugas | undefined = daftarTugas.find((t) => t.id === id);
+  if (tugas === undefined) {
+    console.log("  ! Tugas dengan id tersebut tidak ditemukan.");
+    return;
+  }
+  tugas.status = "Selesai";
+  console.log(`  ✓ "${tugas.nama}" ditandai selesai.`);
 }
 
 function cariTugas(): void {
@@ -534,7 +559,7 @@ function cariTugas(): void {
 }
 
 function rekomendasiPrioritas(): void {
-  const aktif: Tugas[] = daftarTugas.filter((t) => t.status !== "selesai");
+  const aktif: Tugas[] = daftarTugas.filter((t) => t.status !== "Selesai"); // REVISI: sebelumnya "selesai"
   if (aktif.length === 0) {
     console.log("\n(Belum ada tugas aktif untuk diprioritaskan. Tambahkan lewat menu 1.)");
     return;
@@ -595,6 +620,9 @@ function main(): void {
       case "7":
         rekomendasiPrioritas();
         break;
+      case "8": // TAMBAHAN: pilihan menu baru
+        tandaiSelesai();
+        break;
       case "0":
         appberjalan = false;
         console.log("Terima kasih, semangat mengerjakan tugasmu!");
@@ -607,9 +635,3 @@ function main(): void {
   }
 }
 main();
-
-main();
-
-
-
-
